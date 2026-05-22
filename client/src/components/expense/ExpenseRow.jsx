@@ -40,69 +40,71 @@ export default function ExpenseRow({ expense, showStatus = false, currentUserId,
   const isCreator = expense.created_by === currentUserId || (!expense.created_by && expense.paid_by_id === currentUserId);
   const isKaptan = currentUserId === kaptanId;
   const canEdit = isKaptan || (isCreator && expense.status !== 'APPROVED');
+  const metaItems = [paid_by_name, payment_mode, timeAgo(created_at)].filter(Boolean);
 
   return (
-    <div className="flex items-center gap-3 p-4 rounded-xl bg-white/[0.03] ring-1 ring-white/[0.06] hover:bg-white/[0.05] transition-colors duration-200">
-      {/* Category icon */}
-      <CategoryIcon category={category} size={40} />
-
-      {/* Middle — description + meta */}
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">
-          {description || category}
-        </p>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-xs text-muted-foreground">
-            {paid_by_name}
-          </span>
-          <span className="text-white/20 text-xs">·</span>
-          <span className="text-xs text-muted-foreground capitalize">
-            {payment_mode}
-          </span>
-          <span className="text-white/20 text-xs">·</span>
-          <span className="text-xs text-muted-foreground">
-            {timeAgo(created_at)}
-          </span>
-        </div>
-      </div>
-
-      {/* Right — amount + badge + edit button */}
-      <div className="flex items-center gap-3 flex-shrink-0">
-        <div className="flex flex-col items-end gap-1">
-          <span className="font-mono text-sm font-semibold text-foreground tracking-tight">
-            ₹{Number(amount).toLocaleString('en-IN')}
-          </span>
-          {showStatus && <ApprovalBadge status={status} />}
+    <div className="rounded-xl bg-white/[0.03] p-3 sm:p-4 ring-1 ring-white/[0.06] transition-colors duration-200 hover:bg-white/[0.05]">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Left — Category icon */}
+        <div className="shrink-0">
+          <CategoryIcon category={category} size={40} />
         </div>
 
-        {canEdit && (
-          <div className="flex items-center gap-1">
-            {onEdit && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(expense);
-                }}
-                className="p-1.5 rounded-lg hover:bg-white/[0.08] text-muted-foreground hover:text-foreground transition-colors"
-                title="Edit Expense"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-              </button>
-            )}
-            {onDelete && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(expense);
-                }}
-                className="p-1.5 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-400 transition-colors"
-                title="Delete Expense"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            )}
+        {/* Middle — description + meta + badge */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="truncate text-sm font-medium leading-tight text-foreground">
+              {description || category}
+            </p>
+            {showStatus && <ApprovalBadge status={status} className="shrink-0" />}
           </div>
-        )}
+          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            {metaItems.map((item, index) => (
+              <span key={`${item}-${index}`} className="inline-flex min-w-0 items-center gap-1.5">
+                {index > 0 && <span className="text-white/20">·</span>}
+                <span className={index === 1 ? 'capitalize' : ''}>{item}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Right — amount + actions */}
+        <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+          <span className="font-mono text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              ₹{Number(amount).toLocaleString('en-IN')}
+          </span>
+
+          {canEdit && (
+            <div className="flex items-center -mr-1.5">
+              {onEdit && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(expense);
+                  }}
+                  className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground"
+                  aria-label="Edit expense"
+                  title="Edit Expense"
+                >
+                  <Edit3 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(expense);
+                  }}
+                  className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                  aria-label="Delete expense"
+                  title="Delete Expense"
+                >
+                  <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
