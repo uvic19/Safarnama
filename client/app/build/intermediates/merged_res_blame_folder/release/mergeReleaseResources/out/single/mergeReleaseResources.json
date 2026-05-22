@@ -24,10 +24,6 @@
         "source": "tech.kridleapps.safarnama.app-main-26:/mipmap-mdpi/ic_launcher.png"
     },
     {
-        "merged": "tech.kridleapps.safarnama.app-release-25:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "tech.kridleapps.safarnama.app-main-26:/mipmap-anydpi-v26/ic_launcher.xml"
-    },
-    {
         "merged": "tech.kridleapps.safarnama.app-release-25:/drawable-mdpi_splash.png.flat",
         "source": "tech.kridleapps.safarnama.app-main-26:/drawable-mdpi/splash.png"
     },
