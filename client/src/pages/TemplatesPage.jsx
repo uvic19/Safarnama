@@ -4,32 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 
-const TEMPLATES = [
-  {
-    id: 't1',
-    name: 'Goa Weekend Getaway',
-    destinations: ['Goa'],
-    duration_days: 3,
-    estimated_budget: 15000,
-    tags: ['Beach', 'Party', 'Relax']
-  },
-  {
-    id: 't2',
-    name: 'Manali Backpacking',
-    destinations: ['Manali', 'Kasol'],
-    duration_days: 5,
-    estimated_budget: 8000,
-    tags: ['Mountains', 'Adventure', 'Budget']
-  },
-  {
-    id: 't3',
-    name: 'Rajasthan Heritage',
-    destinations: ['Jaipur', 'Udaipur', 'Jodhpur'],
-    duration_days: 7,
-    estimated_budget: 35000,
-    tags: ['Culture', 'History', 'Luxury']
-  }
-];
+import { TEMPLATES } from '../lib/templates';
 
 export default function TemplatesPage() {
   const navigate = useNavigate();
