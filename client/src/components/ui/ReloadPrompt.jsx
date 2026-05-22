@@ -22,6 +22,36 @@ export default function ReloadPrompt() {
     },
   });
 
+  // HARD RESET MECHANISM (User Requested)
+  // This physically deletes the old PWA caches and unregisters the service worker,
+  // guaranteeing that the page will load fresh assets from the network.
+  const handleReload = async () => {
+    try {
+      // 1. Unregister all service workers
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const reg of registrations) {
+          await reg.unregister();
+        }
+      }
+
+      // 2. Delete all Cache Storage (this holds the old HTML/JS/CSS)
+      if ('caches' in window) {
+        const cacheNames = await caches.keys();
+        for (const name of cacheNames) {
+          await caches.delete(name);
+        }
+      }
+
+      // 3. Force reload from server
+      window.location.reload(true);
+    } catch (err) {
+      console.error('Hard reset failed:', err);
+      // Fallback reload
+      window.location.reload(true);
+    }
+  };
+
   const close = () => {
     setOfflineReady(false);
     setNeedRefresh(false);
@@ -53,7 +83,7 @@ export default function ReloadPrompt() {
         {needRefresh && (
           <Button
             size="sm"
-            onClick={() => updateServiceWorker(true)}
+            onClick={handleReload}
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-1"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
