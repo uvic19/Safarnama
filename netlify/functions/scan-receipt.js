@@ -2,11 +2,12 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const VALID_CATEGORIES = ['Food', 'Stay', 'Transport', 'Fuel', 'Entry', 'Shopping', 'Misc'];
 const MODEL_LADDER = [
-  'gemini-2.5-flash',
+  'gemini-3.5-flash',       // Verified stable multimodal workhorse
+  'gemini-3.5-flash-lite',  // Verified fast fallback
+  'gemini-3.8-flash',       // Next-gen flagship
+  'gemini-flash-latest',    // Dynamic latest alias
+  'gemini-flash-lite-latest',
   'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite',
-  'gemini-1.5-flash',
 ];
 
 const RESPONSE_SCHEMA = {
@@ -21,9 +22,12 @@ const RESPONSE_SCHEMA = {
 };
 
 const PROMPT = `Extract expense details from this receipt image.
-Return ONLY values clearly visible on the receipt.
-If a field is absent or illegible, return null — do not guess.
-category must be one of: ${VALID_CATEGORIES.join(', ')}.`;
+- CRITICAL FOR AMOUNT: Inspect the bottom of the bill carefully. If there are handwritten additions, tips, or an updated handwritten final total/sum written below or near the printed total (e.g. 1142 + 1128 = 2270), the FINAL handwritten total represents the actual amount paid and MUST be used as the amount. Otherwise use the printed net total.
+- Do NOT insert decimal points unless an explicit dot '.' is physically drawn or printed. If numbers are written across columns or boxes without a dot, extract the full integer amount as written (e.g. 17 51 is 1751).
+- category must be one of: ${VALID_CATEGORIES.join(', ')}.
+- currency: standard 3-letter currency code (e.g. INR, USD, EUR, GBP) ONLY if an explicit currency symbol or code is clearly visible on the receipt. If not clearly present, return null — do not guess.
+- description: concise summary of purchased items or merchant name.
+- If a field is absent or illegible, return null — do not guess.`;
 
 async function tryModel(modelName, imageBase64, mimeType, genAI) {
   const model = genAI.getGenerativeModel({
@@ -86,13 +90,7 @@ export const handler = async (event) => {
         body: JSON.stringify(extracted),
       };
     } catch (err) {
-      const status = err?.status || err?.response?.status;
-      const isRetryable = status === 429 || (status >= 500 && status < 600);
-      if (!isRetryable) {
-        console.error(`[scan-receipt] Non-retryable error on ${modelName}:`, err?.message || err);
-        break;
-      }
-      console.warn(`[scan-receipt] ${modelName} failed (${status || 'error'}), falling back in ladder...`);
+      console.warn(`[scan-receipt] ${modelName} failed (${err?.status || err?.message || 'error'}), falling back in ladder...`);
     }
   }
 
